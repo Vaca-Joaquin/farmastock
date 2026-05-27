@@ -1,0 +1,315 @@
+# End-to-End Test Results - 2026-05-26
+
+## Test Scenario: Dual Admin with Vendors
+
+### Test Accounts
+- Admin A: admin-a@test.com
+  - Vendor A1: vendor-a1@test.com
+  - Vendor A2: vendor-a2@test.com
+- Admin B: admin-b@test.com
+  - Vendor B1: vendor-b1@test.com
+  - Vendor B2: vendor-b2@test.com
+
+### Test Environment
+- Date: 2026-05-26
+- Tester: [Your Name]
+- Browsers: [Specify which browsers/incognito windows used]
+- Supabase Region: [Your region]
+- RLS Policies: NEW_RLS_POLICIES_ADMIN_INVENTORY.sql applied
+
+---
+
+## Test Results
+
+### Phase 1: Account Creation
+
+#### Step 1.1-1.2: Admin A and Vendors Created
+- [ ] Admin A account created successfully
+  - [ ] Admin A UUID: _________________
+- [ ] vendor-a1 created via Admin A panel
+- [ ] vendor-a2 created via Admin A panel
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 1.3-1.4: Admin B and Vendors Created
+- [ ] Admin B account created successfully
+  - [ ] Admin B UUID: _________________
+- [ ] vendor-b1 created via Admin B panel
+- [ ] vendor-b2 created via Admin B panel
+- **Status:** PASS / FAIL / BLOCKED
+
+**Phase 1 Notes:** _________________________________________________________________
+
+---
+
+### Phase 2: Inventory Isolation - Admin A
+
+#### Step 2.1: Add Inventory as Admin A
+- [ ] "Amoxicilina 500mg" added successfully
+  - [ ] Quantity: 100
+  - [ ] Expiration: __________
+  - [ ] Provider: Laboratorio X
+- [ ] Console shows: "Admin ID actual: [Admin A UUID]"
+- [ ] Medicamento appears in inventory list
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 2.2: Verify Admin A Inventory Isolated
+- [ ] Inventory list shows exactly 1 item
+- [ ] Quantity displays correctly as 100
+- [ ] No other medicamentos visible
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 2.3: Admin B Cannot See Admin A's Inventory
+- [ ] Logged in as admin-b@test.com (Browser 2)
+- [ ] Inventory page is empty (or shows only Admin B's items)
+- [ ] "Amoxicilina 500mg" is NOT visible
+- [ ] Browser console shows different Admin ID for Admin B
+- **Status:** PASS / FAIL / BLOCKED
+
+**Phase 2 Notes:** _________________________________________________________________
+
+---
+
+### Phase 3: Vendor Access to Admin A Inventory
+
+#### Step 3.1: Vendor A1 Sees Admin A's Inventory
+- [ ] Logged in as vendor-a1@test.com (Browser 3)
+- [ ] "Amoxicilina 500mg" is visible
+- [ ] Quantity shows 100
+- [ ] Console shows Admin A's UUID (not vendor-a1's UUID)
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 3.2: Vendor A2 Sees Admin A's Inventory
+- [ ] Logged in as vendor-a2@test.com (Browser 4)
+- [ ] "Amoxicilina 500mg" is visible
+- [ ] Quantity shows 100
+- [ ] Console shows Admin A's UUID
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 3.3: Vendor A1 Cannot See Admin B's Inventory
+- [ ] Vendor A1 inventory shows only Admin A's medicamentos
+- [ ] No cross-admin visibility
+- **Status:** PASS / FAIL / BLOCKED
+
+**Phase 3 Notes:** _________________________________________________________________
+
+---
+
+### Phase 4: Admin B Inventory Isolation
+
+#### Step 4.1: Add Inventory as Admin B
+- [ ] "Penicilina 1000mg" added successfully
+  - [ ] Quantity: 50
+  - [ ] Expiration: __________
+  - [ ] Provider: Laboratorio Y
+- [ ] Console shows: "Admin ID actual: [Admin B UUID]"
+- [ ] Medicamento appears in inventory list
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 4.2: Verify Admin B Inventory Isolated
+- [ ] Inventory list shows exactly 1 item
+- [ ] Quantity displays correctly as 50
+- [ ] "Amoxicilina 500mg" is NOT visible
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 4.3: Admin A Cannot See Admin B's Inventory
+- [ ] Logged in as admin-a@test.com (Browser 1)
+- [ ] Refresh inventory page
+- [ ] "Penicilina 1000mg" is NOT visible
+- [ ] "Amoxicilina 500mg" still shows quantity 100
+- [ ] No cross-admin visibility
+- **Status:** PASS / FAIL / BLOCKED
+
+**Phase 4 Notes:** _________________________________________________________________
+
+---
+
+### Phase 5: Real-Time Updates Between Vendors
+
+#### Step 5.1: Update Inventory as Vendor A1
+- [ ] Logged in as vendor-a1@test.com (Browser 3)
+- [ ] "Amoxicilina 500mg" found in inventory
+- [ ] Quantity increased from 100 to 150
+  - [ ] Used "+" buttons multiple times
+  - [ ] Each update succeeded
+  - [ ] Table updated in real-time
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 5.2: Update Visible to Vendor A2
+- [ ] Logged in as vendor-a2@test.com (Browser 4)
+- [ ] Refresh inventory page
+- [ ] "Amoxicilina 500mg" quantity shows 150
+- [ ] Cross-vendor update confirmed
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 5.3: Update Visible to Admin A
+- [ ] Logged in as admin-a@test.com (Browser 1)
+- [ ] Refresh inventory page
+- [ ] "Amoxicilina 500mg" quantity shows 150
+- [ ] Admin sees vendor updates
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 5.4: Update NOT Visible to Admin B
+- [ ] Logged in as admin-b@test.com (Browser 2)
+- [ ] "Penicilina 1000mg" quantity still shows 50
+- [ ] "Amoxicilina 500mg" NOT visible
+- [ ] No cross-admin data leakage
+- **Status:** PASS / FAIL / BLOCKED
+
+**Phase 5 Notes:** _________________________________________________________________
+
+---
+
+### Phase 6: Advanced Isolation Scenarios
+
+#### Step 6.1: Vendor B1 Cannot See Admin A Inventory
+- [ ] Logged in as vendor-b1@test.com (Browser 5)
+- [ ] "Amoxicilina 500mg" NOT visible
+- [ ] "Penicilina 1000mg" IS visible
+- [ ] Correct admin_id shown in console
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 6.2: Vendor B2 Sees Admin B's Inventory
+- [ ] Logged in as vendor-b2@test.com (Browser 6)
+- [ ] "Penicilina 1000mg" IS visible
+- [ ] "Amoxicilina 500mg" NOT visible
+- [ ] Can see edits from vendor-b1
+- **Status:** PASS / FAIL / BLOCKED
+
+#### Step 6.3: Edit/Delete Permissions
+- [ ] Vendor A1 can delete "Amoxicilina 500mg"
+  - [ ] Soft-delete successful
+  - [ ] Item removed from list
+- [ ] Admin A refresh shows item deleted
+- [ ] Admin B's inventory unchanged
+  - [ ] "Penicilina 1000mg" still visible
+- **Status:** PASS / FAIL / BLOCKED
+
+**Phase 6 Notes:** _________________________________________________________________
+
+---
+
+## Console Verification
+
+### Debug Logs Observed
+- Admin A Console Output: ________________________________________
+- Admin B Console Output: ________________________________________
+- Vendor A1 Console Output: ______________________________________
+- Vendor B1 Console Output: ______________________________________
+
+### Error Checks
+- [ ] No RLS policy errors in console
+- [ ] No SQL errors logged
+- [ ] No permission denied errors
+- [ ] All network requests succeeded (200 status)
+- [ ] No 403 Forbidden responses
+
+**Console Notes:** ________________________________________________________________
+
+---
+
+## Test Summary
+
+### Overall Results
+- **Total Tests:** 14
+- **Passed:** _____ / 14
+- **Failed:** _____ / 14
+- **Blocked:** _____ / 14
+
+### Critical Requirements Met
+- [ ] Each admin has completely isolated inventory
+- [ ] All vendors of same admin see identical inventory
+- [ ] Changes by one vendor visible to all vendors of same admin
+- [ ] No cross-admin visibility in any scenario
+- [ ] RLS policies enforce segregation correctly
+- [ ] Frontend admin_id filtering works correctly
+- [ ] No console errors or policy violations
+
+### Overall Status: PASS / FAIL
+
+---
+
+## Observations and Issues
+
+### What Worked Well
+1. _________________________________________________________________
+2. _________________________________________________________________
+3. _________________________________________________________________
+
+### Issues Encountered
+1. _________________________________________________________________
+   - Resolution: ____________________________________________________
+2. _________________________________________________________________
+   - Resolution: ____________________________________________________
+3. _________________________________________________________________
+   - Resolution: ____________________________________________________
+
+### Unexpected Behaviors
+1. _________________________________________________________________
+2. _________________________________________________________________
+
+---
+
+## Recommendations
+
+### For Immediate Action
+- [ ] _________________________________________________________________
+- [ ] _________________________________________________________________
+
+### For Future Improvements
+- [ ] _________________________________________________________________
+- [ ] _________________________________________________________________
+
+---
+
+## Conclusion
+
+### System Readiness
+The admin-scoped inventory system is ready for:
+- [ ] Production deployment
+- [ ] Beta testing with real users
+- [ ] Requires additional fixes before deployment
+
+### Next Steps
+1. _________________________________________________________________
+2. _________________________________________________________________
+3. _________________________________________________________________
+
+---
+
+## Tester Sign-Off
+
+- **Tester Name:** ____________________________
+- **Date Completed:** ____________________________
+- **Time Spent:** ____________________________
+- **Approval:** ____________________________
+
+---
+
+## Appendix: Raw Test Data
+
+### Admin IDs Generated
+- Admin A UUID: ________________________________________________
+- Admin B UUID: ________________________________________________
+
+### Medicamento IDs Created
+- Amoxicilina 500mg ID: ________________________________________________
+- Penicilina 1000mg ID: ________________________________________________
+
+### Test Timeline
+- Start Time: ____________________________
+- End Time: ____________________________
+- Total Duration: ____________________________
+
+### Browser Configurations Used
+- Browser 1 (Admin A): ____________________________
+- Browser 2 (Admin B): ____________________________
+- Browser 3 (Vendor A1): ____________________________
+- Browser 4 (Vendor A2): ____________________________
+- Browser 5 (Vendor B1): ____________________________
+- Browser 6 (Vendor B2): ____________________________
+
+---
+
+**Document Version:** 1.0
+**Last Updated:** 2026-05-26
+**Status:** Template Ready for Testing
