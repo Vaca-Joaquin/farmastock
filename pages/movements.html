@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movimientos — FarmaStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/styles.css" />
+  <!-- Supabase Library (UMD Build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">FarmaStock</span>
+      </div>
+      <div class="header-right">
+        <p class="header-sub">Movimientos de Inventario</p>
+        <div class="header-menu">
+          <button class="btn-settings" id="btn-home" title="Inicio" onclick="window.location.href='../index.html'">🏠</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <aside class="sidebar">
+      <!-- Back Button -->
+      <button id="btn-back" class="btn btn-secondary" style="width: 100%; margin-bottom: 1rem;" onclick="window.location.href='../index.html'">
+        ← Volver
+      </button>
+
+      <!-- Estadísticas -->
+      <div class="card">
+        <div class="card-title">📊 Estadísticas Hoy</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">Productos Nuevos</div>
+            <div class="stat-value">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Ingresos</div>
+            <div class="stat-value">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Salidas</div>
+            <div class="stat-value">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Eliminados</div>
+            <div class="stat-value">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Total</div>
+            <div class="stat-value">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card">
+        <div class="card-title">🔍 Filtros</div>
+        
+        <!-- Búsqueda de Nombre -->
+        <div class="field">
+          <label>Nombre del Producto</label>
+          <input 
+            type="text" 
+            id="filter-product-name" 
+            placeholder="Buscar producto..."
+          />
+        </div>
+        
+        <!-- Filtro por Tipo -->
+        <div class="field">
+          <label>Tipo de Movimiento</label>
+          <select id="filter-type">
+            <option value="">— Todos —</option>
+            <option value="nuevo">Producto Nuevo</option>
+            <option value="ingreso">Ingreso</option>
+            <option value="salida">Salida</option>
+            <option value="eliminado">Producto Eliminado</option>
+          </select>
+        </div>
+
+        <!-- Filtro por Período -->
+        <div class="field">
+          <label>Período</label>
+          <select id="filter-period-type">
+            <option value="date">Por Fecha</option>
+            <option value="month">Por Mes</option>
+            <option value="year">Por Año</option>
+          </select>
+        </div>
+
+        <!-- Fecha -->
+        <div class="field" id="date-input-field">
+          <label>Fecha</label>
+          <input type="date" id="filter-date" />
+        </div>
+
+        <!-- Mes -->
+        <div class="field" id="month-input-field" style="display: none;">
+          <label>Mes</label>
+          <input type="month" id="filter-month" />
+        </div>
+
+        <!-- Año -->
+        <div class="field" id="year-input-field" style="display: none;">
+          <label>Año</label>
+          <input type="number" id="filter-year" min="2000" max="2099" placeholder="2024" />
+        </div>
+
+        <!-- Filtro por Droga -->
+        <div class="field" style="position: relative;">
+          <label>Buscar por Droga</label>
+          <input 
+            type="text" 
+            id="filter-drug" 
+            placeholder="Ej: Ibuprofeno..."
+            autocomplete="off"
+          />
+          <div id="autocomplete-drugs" class="autocomplete-list"></div>
+        </div>
+
+        <!-- Búsqueda de Movimientos -->
+        <div class="field">
+          <label>Buscar Movimiento</label>
+          <input 
+            type="text" 
+            id="search-movements" 
+            placeholder="Producto, cantidad, etc..."
+          />
+        </div>
+
+        <!-- Ordenar por -->
+        <div class="field">
+          <label>Ordenar por</label>
+          <select id="sort-by">
+            <option value="newest">Más Recientes</option>
+            <option value="oldest">Más Antiguos</option>
+            <option value="quantity-high">Cantidad (Mayor a Menor)</option>
+            <option value="quantity-low">Cantidad (Menor a Mayor)</option>
+          </select>
+        </div>
+
+        <!-- Botones de Filtros -->
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button id="apply-filters-btn" class="btn btn-primary" style="flex: 1;">
+            ✓ Aplicar Filtros
+          </button>
+          <button id="clear-filters-btn" class="btn btn-secondary" style="flex: 1;">
+            ✕ Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Exportar -->
+      <div class="card">
+        <div class="card-title">📥 Exportar</div>
+        
+        <div class="field">
+          <label>Desde</label>
+          <input type="date" id="export-date-from" />
+        </div>
+
+        <div class="field">
+          <label>Hasta</label>
+          <input type="date" id="export-date-to" />
+        </div>
+
+        <button id="export-btn" class="btn btn-primary" style="width: 100%;">
+          📊 Descargar CSV54
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content: Timeline -->
+    <div class="content">
+      <div class="page-header">
+        <div>
+          <h1>📋 Movimientos</h1>
+          <p class="page-subtitle">Historial completo de todas las operaciones en tu inventario</p>
+        </div>
+      </div>
+
+      <!-- Timeline de Movimientos -->
+      <div id="movements-timeline" class="movements-timeline">
+        <div class="empty-timeline">
+          <div class="empty-timeline-icon">⏳</div>
+          <p>Cargando movimientos...</p>
+        </div>
+      </div>
+
+      <!-- Load More Button -->
+      <div id="load-more-container" class="load-more-container" style="display: none;">
+        <button id="load-more-btn" class="btn btn-secondary">
+          Cargar más movimientos
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Overlay (para confirmaciones) -->
+  <div id="modal-overlay" class="modal-overlay"></div>
+
+  <!-- Logout Modal -->
+  <div id="logout-modal" class="modal logout-modal">
+    <div class="modal-header modal-header-danger">
+      <h3 class="modal-title">
+        <span class="delete-icon">⚠️</span> Cerrar Sesión
+      </h3>
+      <button class="modal-close" id="logout-modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="delete-message">¿Estás seguro de que deseas cerrar sesión?</p>
+      <p class="delete-warning">Tendrás que ingresar tus credenciales nuevamente para acceder.</p>
+    </div>
+    <div class="modal-footer modal-footer-delete">
+      <button id="btn-cancel-logout" class="btn btn-secondary">Cancelar</button>
+      <button id="btn-confirm-logout" class="btn btn-danger">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="change-password-modal" class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">🔐 Cambiar Contraseña</h3>
+      <button class="modal-close" id="change-password-modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Contraseña Actual</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input 
+            type="password" 
+            id="current-password" 
+            placeholder="Ingresa tu contraseña actual"
+            style="flex: 1;"
+          />
+          <button type="button" id="toggle-current-password" class="btn-toggle-password" title="Mostrar/Ocultar">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nueva Contraseña</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input 
+            type="password" 
+            id="new-password" 
+            placeholder="Ingresa tu nueva contraseña"
+            style="flex: 1;"
+          />
+          <button type="button" id="toggle-new-password" class="btn-toggle-password" title="Mostrar/Ocultar">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirmar Nueva Contraseña</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input 
+            type="password" 
+            id="confirm-password" 
+            placeholder="Confirma tu nueva contraseña"
+            style="flex: 1;"
+          />
+          <button type="button" id="toggle-confirm-password" class="btn-toggle-password" title="Mostrar/Ocultar">👁</button>
+        </div>
+      </div>
+      <div id="change-password-message" class="notification hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-cancel-change-password" class="btn btn-secondary">Cancelar</button>
+      <button id="btn-save-password" class="btn btn-primary">Guardar Contraseña</button>
+    </div>
+  </div>
+
+  <!-- Notification Container -->
+  <div id="notification-container" class="notification-container"></div>
+
+  <!-- Scripts - Loaded at end for proper DOM initialization -->
+  <script src="../js/supabaseClient.js"></script>
+  <script src="../js/permisos.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/movements.js"></script>
+
+  <script>
+    // Verificar sesión y permisos al cargar la página
+    document.addEventListener('DOMContentLoaded', async () => {
+      checkUserSession();
+      
+      // Verificar permiso para ver movimientos
+      if (typeof sistemaPermisos !== 'undefined') {
+        await sistemaPermisos.cargarPerfilUsuario();
+        
+        if (!sistemaPermisos.tienePermiso('can_view_movements') && !sistemaPermisos.esAdmin()) {
+          alert('No tienes permiso para acceder a los movimientos. Contacta al administrador.');
+          window.location.href = '../index.html';
+        }
+      }
+    });
+  </script>
+
+  <style>
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .stat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0.5rem 0 0 0;
+    }
+
+    /* Autocomplete Dropdown */
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+      z-index: 100;
+    }
+
+    .autocomplete-list.active {
+      display: block;
+    }
+
+    .autocomplete-item {
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      transition: background 0.1s;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hi);
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: rgba(0, 229, 160, 0.8);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text-dim);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border-hi);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.8);
+      border-color: var(--danger);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: block;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      z-index: 300;
+      min-width: 300px;
+      max-width: 500px;
+      display: none;
+    }
+
+    .modal.open {
+      display: block;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+      border-radius: var(--radius);
+      transition: all 0.14s;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: var(--danger-dim);
+      color: var(--danger);
+    }
+
+    .modal-body {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-footer .btn {
+      min-width: 100px;
+    }
+
+    .modal-header-danger {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+      border-bottom: 2px solid var(--danger);
+    }
+
+    .delete-icon {
+      margin-right: 0.5rem;
+    }
+
+    .delete-message {
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .delete-message strong {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .delete-warning {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin: 0.25rem 0 0 0;
+      font-style: italic;
+    }
+
+    .modal-footer-delete {
+      justify-content: space-between;
+    }
+
+    /* Notifications */
+    .notification-container {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 400px;
+    }
+
+    .notification {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-size: 0.9rem;
+      animation: slideInRight 0.3s ease-out;
+    }
+
+    .notification.success {
+      border-left: 3px solid var(--ok);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .notification.error {
+      border-left: 3px solid var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .notification.info {
+      border-left: 3px solid var(--accent);
+      background: rgba(0, 229, 160, 0.05);
+    }
+
+    .notification.hidden {
+      display: none;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Form Groups */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .form-group input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 229, 160, 0.1);
+    }
+
+    /* Password Toggle Button */
+    .btn-toggle-password {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.5rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+    }
+
+    .btn-toggle-password:hover {
+      border-color: var(--border-hi);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        order: 2;
+      }
+
+      .content {
+        order: 1;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+
+      .page-header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 1.5rem;
+      }
+
+      .modal {
+        max-width: 90%;
+      }
+    }
+  </style>
+</body>
+</html>

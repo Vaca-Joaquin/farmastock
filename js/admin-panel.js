@@ -223,7 +223,7 @@ async function handleCrearVendedor(e) {
 
     // Insertar o actualizar el perfil del vendedor
     const userId = data.user.id;
-    const { data: { user: adminUser } } = await window.supabaseClient.auth.getUser();
+    const adminId = session?.user?.id || null;
     
     const { error: profileError } = await window.supabaseClient
       .from('profiles')
@@ -231,8 +231,8 @@ async function handleCrearVendedor(e) {
         id: userId,
         email: email,
         rol: 'vendedor',
-        created_by: adminUser?.id || null,
-        admin_id: adminUser?.id || null,
+        created_by: adminId,
+        admin_id: adminId,
         permisos: {
           can_view_movements: true,
           can_export: false,

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Admin — FarmaStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/styles.css" />
+  <!-- Supabase Library (UMD Build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+  <style>
+    /* ========== LAYOUT PRINCIPAL ========== */
+    main {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+    }
+
+    .admin-container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ========== HEADER ========== */
+    .admin-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding: 0.5rem 0;
+    }
+
+    .admin-header h1 {
+      font-size: 2.5rem;
+      margin: 0;
+      font-family: var(--font-head);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    /* ========== TABS - OCULTAR ========== */
+    .admin-tabs {
+      display: none;
+    }
+
+    .admin-tab {
+      display: none;
+    }
+
+    /* ========== CONTENIDO - UNA SOLA VISTA ========== */
+    .tab-content {
+      display: block !important;
+    }
+
+    #tab-deleted {
+      margin-top: 3rem;
+    }
+
+    /* ========== PANEL PRINCIPAL ========== */
+    #tab-create {
+      margin-bottom: 0;
+    }
+
+    #tab-manage {
+      margin-top: 0;
+    }
+
+    /* ========== FORMULARIO CREAR VENDEDOR - DISEÑO SAAS ========== */
+    .create-vendor-form {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .create-vendor-form h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1.5rem 0;
+      color: var(--text-primary);
+      border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+      padding-bottom: 1rem;
+      font-family: var(--font-head);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    #create-vendor-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-secondary);
+    }
+
+    .form-group input {
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-group input:hover {
+      border-color: rgba(6, 182, 212, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.3), inset 0 0 10px rgba(6, 182, 212, 0.1);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .form-actions button {
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    /* ========== TABLA VENDEDORES - DISEÑO PREMIUM ========== */
+    .vendors-table-container {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .vendors-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .vendors-table thead {
+      background: rgba(6, 182, 212, 0.08);
+      border-bottom: 2px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .vendors-table th {
+      padding: 1.25rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .vendors-table th:first-child {
+      text-align: left;
+    }
+
+    .vendors-table td {
+      padding: 1.25rem;
+      border-bottom: 1px solid rgba(6, 182, 212, 0.1);
+      text-align: center;
+      vertical-align: middle;
+      font-size: 0.95rem;
+    }
+
+    .vendors-table td:first-child {
+      text-align: left;
+    }
+
+    .vendors-table tbody tr {
+      transition: all 0.3s ease;
+    }
+
+    .vendors-table tbody tr:hover {
+      background: rgba(6, 182, 212, 0.08);
+      border-left: 3px solid var(--accent);
+      padding-left: 3px;
+    }
+
+    .vendor-email {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    /* ========== ESTADOS Y BADGES ========== */
+    .vendor-estado {
+      padding: 0.4rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .vendor-estado.activo {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .vendor-estado.inactivo {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .vendor-permisos {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .permiso-badge {
+      padding: 0.35rem 0.65rem;
+      background: rgba(99, 102, 241, 0.15);
+      color: #6366f1;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .permiso-badge.off {
+      background: rgba(128, 128, 128, 0.08);
+      color: var(--text-secondary);
+      border-color: rgba(128, 128, 128, 0.2);
+    }
+
+    /* ========== ACCIONES BOTONES ========== */
+    .vendor-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 0.6rem 0.9rem;
+      font-size: 0.85rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.25s ease;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-action.btn-edit {
+      color: var(--accent);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-action.btn-edit:hover {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+    }
+
+    .btn-action.btn-toggle {
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-action.btn-toggle:hover {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .btn-action.btn-delete {
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-action.btn-delete:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-action.btn-restore {
+      color: var(--ok);
+      border: 2px solid var(--ok);
+    }
+
+    .btn-action.btn-restore:hover {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: var(--ok);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
+    }
+
+    /* ========== MODAL ELIMINAR - ESTILOS ESPECIALES ========== */
+    #delete-vendedor-modal.open {
+      border-color: var(--danger) !important;
+      border-width: 2px !important;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.5),
+                  0 0 80px rgba(239, 68, 68, 0.3),
+                  0 40px 80px rgba(239, 68, 68, 0.2), 
+                  0 24px 60px rgba(0, 0, 0, .8),
+                  inset 0 0 40px rgba(239, 68, 68, 0.1),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+
+    #btn-confirm-delete {
+      background: var(--danger) !important;
+      color: white !important;
+      border: 1px solid var(--danger) !important;
+    }
+
+    #btn-confirm-delete:hover {
+      background: rgba(239, 68, 68, 0.9) !important;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4) !important;
+    }
+
+    /* ========== CHECKBOXES PERMISOS ========== */
+    .permiso-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .permiso-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent);
+      border-radius: 4px;
+    }
+
+    .permiso-item label {
+      cursor: pointer;
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .permisos-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      padding: 1rem 0;
+    }
+
+    /* ========== MENSAJES ========== */
+    .message {
+      padding: 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: none;
+      font-size: 0.95rem;
+      animation: slideIn 0.3s ease;
+      border-left: 4px solid;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.success {
+      background: rgba(34, 197, 94, 0.1);
+      border-left-color: #22c55e;
+      color: #86efac;
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.1);
+      border-left-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========== ESTADO VACÍO ========== */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 1.1rem;
+      font-family: var(--font-mono);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .admin-header h1 {
+        font-size: 2rem;
+      }
+
+      #create-vendor-form {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      .form-actions {
+        grid-column: 1;
+        justify-content: flex-start;
+      }
+
+      .vendors-table th,
+      .vendors-table td {
+        padding: 0.9rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding: 2rem 0.75rem;
+      }
+
+      .create-vendor-form {
+        padding: 1.5rem;
+      }
+
+      .admin-header h1 {
+        font-size: 1.5rem;
+      }
+
+      #create-vendor-form {
+        grid-template-columns: 1fr;
+      }
+
+      .vendors-table th,
+      .vendors-table td {
+        padding: 0.75rem;
+        font-size: 0.75rem;
+      }
+
+      .vendor-actions {
+        flex-direction: column;
+      }
+
+      .btn-action {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">FarmaStock</span>
+      </div>
+      <div class="header-right">
+        <p class="header-sub">Panel de Administración</p>
+        <div class="header-menu">
+          <button class="btn-settings" id="btn-home" title="Inicio" onclick="window.location.href='../index.html'">🏠</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="admin-container">
+      <div class="admin-header">
+        <h1>👥 Panel de Administración</h1>
+      </div>
+
+      <!-- Messages -->
+      <div id="success-message" class="message success"></div>
+      <div id="error-message" class="message error"></div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="create">Crear Vendedor</button>
+        <button class="admin-tab" data-tab="manage">Gestionar Vendedores</button>
+        <button class="admin-tab" data-tab="deleted">🗑️ Vendedores Eliminados</button>
+      </div>
+
+      <!-- Tab: Create Vendor -->
+      <div id="tab-create" class="tab-content active">
+        <div class="create-vendor-form">
+          <h2>Crear Nuevo Vendedor</h2>
+          <form id="create-vendor-form">
+            <div class="form-group">
+              <label for="new-vendor-email">Correo Electrónico:</label>
+              <input type="email" id="new-vendor-email" placeholder="vendedor@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="new-vendor-password">Contraseña:</label>
+              <input type="password" id="new-vendor-password" placeholder="Contraseña (mín. 6 caracteres)" required />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Crear Vendedor</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab: Manage Vendors -->
+      <div id="tab-manage" class="tab-content">
+        <div id="vendors-list-container">
+          <div class="empty-state">
+            <p>Cargando vendedores...</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-deleted" class="tab-content">
+        <div id="deleted-vendors-list-container">
+          <div class="empty-state">
+            <p>Cargando vendedores eliminados...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="modal-overlay"></div>
+
+  <!-- Modal para editar permisos -->
+  <div id="edit-permisos-modal" class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Editar Permisos</div>
+      <button class="modal-close" id="close-modal-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="permiso-item">
+        <strong>Vendedor:</strong>
+        <span id="modal-vendor-email"></span>
+      </div>
+      <h3>Permisos:</h3>
+      <div class="permisos-list" id="permisos-list">
+        <!-- Se llenará dinámicamente -->
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-cancel-modal" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-save-permisos" class="btn btn-primary">Guardar Cambios</button>
+    </div>
+  </div>
+
+  <!-- Modal para cambiar estado -->
+  <div id="change-estado-modal" class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Cambiar Estado</div>
+      <button class="modal-close" id="close-estado-modal-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>¿Estás seguro de que deseas cambiar el estado de este vendedor?</p>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-cancel-estado" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-confirm-estado" class="btn btn-primary">Confirmar</button>
+    </div>
+  </div>
+
+  <!-- Modal para eliminar vendedor -->
+  <div id="delete-vendedor-modal" class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Eliminar Vendedor</div>
+      <button class="modal-close" id="close-delete-modal-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p></p>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-cancel-delete" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-confirm-delete" class="btn btn-primary">Eliminar</button>
+    </div>
+  </div>
+
+  <!-- Modal para restaurar vendedor -->
+  <div id="restore-vendedor-modal" class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Restaurar Vendedor</div>
+      <button class="modal-close" id="close-restore-modal-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p></p>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-cancel-restore" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-confirm-restore" class="btn btn-primary">Restaurar</button>
+    </div>
+  </div>
+
+  <script src="../js/supabaseClient.js"></script>
+  <script src="../js/permisos.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/admin-panel.js"></script>
+</body>
+</html>

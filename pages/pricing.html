@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FarmaStock - Controla tu farmacia como nunca. Prueba gratis 14 días, sin tarjeta requerida.">
+  <title>Precios - FarmaStock | Gestión de Inventario para Farmacias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --danger: #ef4444;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1a1f35 100%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ──────────────────────────────────── */
+    /* HEADER */
+    /* ──────────────────────────────────── */
+    
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+    }
+
+    header nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .logo:hover {
+      color: var(--primary);
+    }
+
+    .logo-icon {
+      font-size: 1.5rem;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+    }
+
+    /* ──────────────────────────────────── */
+    /* MAIN CONTENT */
+    /* ──────────────────────────────────── */
+
+    main {
+      margin-top: 60px;
+      padding-top: 2rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .section {
+      padding: 4rem 0;
+    }
+
+    /* ──────────────────────────────────── */
+    /* HERO SECTION */
+    /* ──────────────────────────────────── */
+
+    .hero {
+      text-align: center;
+      padding: 6rem 2rem;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeInUp 0.8s ease-out 0.1s both;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 1.5rem auto 2.5rem;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      gap: 1rem;
+      animation: fadeInUp 0.8s ease-out 0.3s both;
+    }
+
+    /* ──────────────────────────────────── */
+    /* BUTTONS */
+    /* ──────────────────────────────────── */
+
+    .btn {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Inter', sans-serif;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(16, 185, 129, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .btn-small {
+      padding: 0.75rem 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* ──────────────────────────────────── */
+    /* PRICING SECTION */
+    /* ──────────────────────────────────── */
+
+    .pricing-section {
+      position: relative;
+      padding: 6rem 2rem;
+    }
+
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .pricing-header h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .pricing-header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      animation: fadeInUp 0.8s ease-out 0.1s both;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 3rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      animation: scaleIn 0.6s ease-out 0.2s both;
+    }
+
+    .pricing-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .pricing-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(16, 185, 129, 0.2);
+    }
+
+    .pricing-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .plan-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .plan-description {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .price {
+      margin: 2rem 0;
+      display: flex;
+      align-items: baseline;
+      gap: 0.25rem;
+    }
+
+    .price-amount {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .price-currency {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-right: 0.25rem;
+    }
+
+    .price-period {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .price-note {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .cta-section {
+      margin: 2.5rem 0;
+    }
+
+    .cta-button {
+      width: 100%;
+      padding: 1.25rem;
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 2.5rem 0;
+    }
+
+    /* ──────────────────────────────────── */
+    /* FEATURES */
+    /* ──────────────────────────────────── */
+
+    .features-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .features-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      font-size: 0.95rem;
+    }
+
+    .feature-check {
+      color: var(--primary);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+
+    .feature-item span {
+      color: var(--text-secondary);
+    }
+
+    /* ──────────────────────────────────── */
+    /* BENEFITS SECTION */
+    /* ──────────────────────────────────── */
+
+    .benefits-section {
+      padding: 6rem 2rem;
+      background: rgba(16, 185, 129, 0.05);
+      margin: 4rem 0;
+      border-radius: 1.5rem;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .benefits-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .benefits-header h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .benefits-header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .benefit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 1rem;
+      transition: var(--transition);
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .benefit-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    .benefit-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    .benefit-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .benefit-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ──────────────────────────────────── */
+    /* FREE TRIAL SECTION */
+    /* ──────────────────────────────────── */
+
+    .trial-section {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem;
+      padding: 4rem 2rem;
+      text-align: center;
+      margin: 6rem 0;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .trial-icon {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .trial-section h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .trial-highlights {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+
+    .trial-highlight {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .trial-highlight-number {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .trial-highlight-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .trial-section p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin: 2rem auto;
+    }
+
+    .trial-section .btn {
+      margin-top: 1.5rem;
+    }
+
+    /* ──────────────────────────────────── */
+    /* FAQ SECTION */
+    /* ──────────────────────────────────── */
+
+    .faq-section {
+      padding: 6rem 2rem;
+    }
+
+    .faq-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .faq-header h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .faq-header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .faq-list {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .faq-item:hover .faq-question {
+      background: var(--bg-hover);
+      color: var(--primary);
+    }
+
+    .faq-toggle {
+      font-size: 1.25rem;
+      transition: var(--transition);
+      color: var(--primary);
+    }
+
+    .faq-item.active .faq-toggle {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+      padding: 0 1.5rem;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+      padding: 0 1.5rem 1.5rem 1.5rem;
+    }
+
+    .faq-answer-text {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-top: .5rem;
+    }
+
+    /* ──────────────────────────────────── */
+    /* FINAL CTA SECTION */
+    /* ──────────────────────────────────── */
+
+    .final-cta {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: 1.5rem;
+      padding: 4rem 2rem;
+      text-align: center;
+      margin: 6rem 0;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .final-cta h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: white;
+    }
+
+    .final-cta p {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 1rem auto 2rem;
+    }
+
+    .final-cta .btn {
+      background: white;
+      color: var(--primary);
+    }
+
+    .final-cta .btn:hover {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ──────────────────────────────────── */
+    /* FOOTER */
+    /* ──────────────────────────────────── */
+
+    footer {
+      background: rgba(0, 0, 0, 0.3);
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      margin-top: 4rem;
+    }
+
+    footer p {
+      font-size: 0.9rem;
+    }
+
+    /* ──────────────────────────────────── */
+    /* ANIMATIONS */
+    /* ──────────────────────────────────── */
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* ──────────────────────────────────── */
+    /* SCROLL ANIMATIONS */
+    /* ──────────────────────────────────── */
+
+    .scroll-fade {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: var(--transition);
+    }
+
+    .scroll-fade.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ──────────────────────────────────── */
+    /* RESPONSIVE */
+    /* ──────────────────────────────────── */
+
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+      }
+
+      header nav {
+        padding: 0 1rem;
+      }
+
+      .hero {
+        padding: 3rem 1rem;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .hero-cta {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 0.9rem 1.5rem;
+      }
+
+      .pricing-card {
+        padding: 2rem;
+      }
+
+      .price-amount {
+        font-size: 2.5rem;
+      }
+
+      .features-list {
+        grid-template-columns: 1fr;
+      }
+
+      .features-heading {
+        margin-top: 1.5rem;
+      }
+
+      .benefits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .trial-highlights {
+        gap: 1.5rem;
+      }
+
+      .pricing-header h2,
+      .benefits-header h2,
+      .faq-header h2 {
+        font-size: 1.75rem;
+      }
+
+      .final-cta h2 {
+        font-size: 1.5rem;
+      }
+
+      .faq-question {
+        padding: 1.25rem;
+        font-size: 0.95rem;
+      }
+
+      .faq-answer {
+        padding: 0 1.25rem;
+      }
+
+      .faq-item.active .faq-answer {
+        padding: 0 1.25rem 1.25rem 1.25rem;
+      }
+
+      main {
+        margin-top: 50px;
+      }
+
+      .container {
+        padding: 0 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title {
+        font-size: 1.5rem;
+      }
+
+      .hero {
+        padding: 2rem 1rem;
+      }
+
+      .pricing-card {
+        padding: 1.5rem;
+      }
+
+      .price-amount {
+        font-size: 2rem;
+      }
+
+      .section {
+        padding: 2rem 0;
+      }
+
+      .pricing-section {
+        padding: 3rem 0;
+      }
+
+      .faq-section {
+        padding: 3rem 0;
+      }
+
+      .trial-section {
+        padding: 2.5rem 1rem;
+      }
+
+      .final-cta {
+        padding: 2.5rem 1rem;
+        margin: 3rem 0;
+      }
+
+      .trial-highlights {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ────────────────────────── HEADER ────────────────────────── -->
+  <header>
+    <nav>
+      <a href="./login.html" class="logo">
+        <span class="logo-icon">⬡</span>
+        <span>FarmaStock</span>
+      </a>
+      <div class="nav-right">
+        <a href="./login.html" class="nav-link">Volver</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ────────────────────────── MAIN ────────────────────────── -->
+  <main>
+    <!-- ────────── HERO ────────── -->
+    <section class="container">
+      <div class="hero">
+        <div class="hero-tag">✨ Gestión Inteligente de Farmacia</div>
+        <h1 class="hero-title">Controla tu farmacia como nunca</h1>
+        <p class="hero-subtitle">Todo el orden, el control y el tiempo que necesitas en un solo lugar. Pruébalo gratis, sin compromiso.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary cta-start">Empezar prueba gratuita</button>
+          <button class="btn btn-secondary cta-learn">Saber más</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── PRICING ────────── -->
+    <section class="container">
+      <div class="pricing-section">
+        <div class="pricing-header">
+          <h2>Un plan simple para todo</h2>
+          <p>Sin sorpresas, sin funciones ocultas. Todo lo que tu farmacia necesita.</p>
+        </div>
+
+        <div class="pricing-card scroll-fade">
+          <div class="card-badge">Plan Único</div>
+          
+          <h2 class="plan-name">FarmaStock Pro</h2>
+          <p class="plan-description">La solución completa para tu farmacia</p>
+
+          <div class="price">
+            <span class="price-currency">$</span>
+            <span class="price-amount">59.999</span>
+            <span class="price-period">/mes</span>
+          </div>
+          <p class="price-note">Pago mensual • Cancela cuando quieras</p>
+
+          <div class="cta-section">
+            <button class="btn btn-primary cta-button cta-start">Empezar 14 días gratis</button>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.75rem;">
+              ✓ Sin tarjeta requerida • ✓ Sin datos de pago • ✓ Acceso completo
+            </p>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3 class="features-heading">Incluye todo esto:</h3>
+          <ul class="features-list">
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Gestión de productos ilimitados</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Alertas automáticas de vencimiento</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Control de movimientos de stock</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Búsqueda y filtrados avanzados</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Reportes en tiempo real</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Acceso desde cualquier dispositivo</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Soporte prioritario</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span>Backup automático de datos</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── BENEFICIOS ────────── -->
+    <section class="container">
+      <div class="benefits-section">
+        <div class="benefits-header">
+          <h2>Resultados reales que verás de inmediato</h2>
+          <p>Tu farmacia funciona diferente con FarmaStock</p>
+        </div>
+
+        <div class="benefits-grid">
+          <div class="benefit-card scroll-fade">
+            <div class="benefit-icon">📦</div>
+            <h3>Evitá pérdidas de stock</h3>
+            <p>Sabe exactamente qué tienes en cada estante. Nunca más vueltas innecesarias buscando medicamentos que crees que deberían estar.</p>
+          </div>
+
+          <div class="benefit-card scroll-fade">
+            <div class="benefit-icon">⏱️</div>
+            <h3>Ahorra horas de trabajo</h3>
+            <p>Olvídate de planillas y anotaciones manuales. Todo se registra automáticamente y en tiempo real.</p>
+          </div>
+
+          <div class="benefit-card scroll-fade">
+            <div class="benefit-icon">🎯</div>
+            <h3>Control total en un lugar</h3>
+            <p>Desde precios, hasta vencimientos, movimientos y más. Todo organizado, nada disperso.</p>
+          </div>
+
+          <div class="benefit-card scroll-fade">
+            <div class="benefit-icon">⚡</div>
+            <h3>Decisiones más rápidas</h3>
+            <p>Reportes claros que te dicen exactamente qué está faltando, qué vence pronto y qué se vende más.</p>
+          </div>
+
+          <div class="benefit-card scroll-fade">
+            <div class="benefit-icon">🔒</div>
+            <h3>Tus datos seguros</h3>
+            <p>Todo está protegido y respaldado. Accede desde donde estés sin preocupaciones de pérdida de información.</p>
+          </div>
+
+          <div class="benefit-card scroll-fade">
+            <div class="benefit-icon">✅</div>
+            <h3>Menos errores y estrés</h3>
+            <p>El sistema se encarga de las alertas. Vencimientos próximos, faltantes y movimientos anormales. Vos controlas todo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── PRUEBA GRATUITA ────────── -->
+    <section class="container">
+      <div class="trial-section scroll-fade">
+        <div class="trial-icon">🎁</div>
+        <h2>Prueba FarmaStock completamente gratis</h2>
+        <p>14 días para descubrir cómo tu farmacia puede funcionar mejor. Sin tarjeta. Sin promesas. Sin trampa.</p>
+
+        <div class="trial-highlights">
+          <div class="trial-highlight">
+            <div class="trial-highlight-number">14</div>
+            <div class="trial-highlight-label">Días gratis</div>
+          </div>
+          <div class="trial-highlight">
+            <div class="trial-highlight-number">100%</div>
+            <div class="trial-highlight-label">Acceso completo</div>
+          </div>
+          <div class="trial-highlight">
+            <div class="trial-highlight-number">0</div>
+            <div class="trial-highlight-label">Tarjeta requerida</div>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-top: 2rem;">
+          Si después de 14 días te encanta, continúa por $59.999/mes. Si no, tu farmacia sigue igual. Tus datos están seguros de todas formas.
+        </p>
+        <button class="btn btn-primary cta-start">Comenzar ahora, no pierdas tiempo</button>
+      </div>
+    </section>
+
+    <!-- ────────── FAQ ────────── -->
+    <section class="container">
+      <div class="faq-section">
+        <div class="faq-header">
+          <h2>Preguntas frecuentes</h2>
+          <p>Lo que nos hacen los dueños de farmacias</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item scroll-fade">
+            <div class="faq-question">
+              <span>¿Pierdo mis datos después de los 14 días gratis?</span>
+              <span class="faq-toggle">⌄</span>
+            </div>
+            <div class="faq-answer">
+              <p class="faq-answer-text">No. Tus datos están seguros en cualquier caso. Después de los 14 días, si decides no continuar, descargás todo lo que necesites. Si continuás con la suscripción, tus datos siguen ahí intactos y siempre en tu poder.</p>
+            </div>
+          </div>
+
+          <div class="faq-item scroll-fade">
+            <div class="faq-question">
+              <span>¿Necesito capacitación especial?</span>
+              <span class="faq-toggle">⌄</span>
+            </div>
+            <div class="faq-answer">
+            <p class="faq-answer-text">No la necesitas. La interfaz es intuitiva y aprendes mientras usas. De todos modos, tenemos soporte para cualquier consulta!</p>
+            </div>
+          </div>
+
+          <div class="faq-item scroll-fade">
+            <div class="faq-question">
+              <span>¿Funciona con varios usuarios / vendedores?</span>
+              <span class="faq-toggle">⌄</span>
+            </div>
+            <div class="faq-answer">
+              <p class="faq-answer-text">Podés acceder desde distintas computadoras y todos ven el mismo inventario actualizado en tiempo real, lo que permite trabajar en equipo sin errores ni desorden.</p>
+            </div>
+          </div>
+
+          <div class="faq-item scroll-fade">
+            <div class="faq-question">
+              <span>¿Tengo que pagar instalación u otros costos ocultos?</span>
+              <span class="faq-toggle">⌄</span>
+            </div>
+            <div class="faq-answer">
+              <p class="faq-answer-text">No. El precio que ves es el precio que pagas. Nada más. $59.999/mes y listo. Podes cancelar cuando quieras sin penalidades. Ni instalación, ni mantenimiento, ni sorpresas.</p>
+            </div>
+          </div>
+
+          <div class="faq-item scroll-fade">
+            <div class="faq-question">
+              <span>¿Qué pasa si me arrepiento después de empezar a pagar?</span>
+              <span class="faq-toggle">⌄</span>
+            </div>
+            <div class="faq-answer">
+              <p class="faq-answer-text">Cancelas cuando quieras sin explicaciones ni penalidades.</p>
+            </div>
+          </div>
+
+          <div class="faq-item scroll-fade">
+            <div class="faq-question">
+              <span>¿Funciona sin internet o desde offline?</span>
+              <span class="faq-toggle">⌄</span>
+            </div>
+            <div class="faq-answer">
+              <p class="faq-answer-text">FarmaStock es online, pero cuando se normaliza la conexión, todo se sincroniza automáticamente.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── FINAL CTA ────────── -->
+    <section class="container">
+      <div class="final-cta scroll-fade">
+        <h2>Tu farmacia merece mejor</h2>
+        <p>14 días gratis, sin tarjeta, sin compromiso. Descubre cómo funciona FarmaStock cuando terminas de leer esto.</p>
+        <button class="btn cta-start">Empezar prueba gratuita ahora</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ────────────────────────── FOOTER ────────────────────────── -->
+  <footer>
+    <p>&copy; 2026 FarmaStock. Gestión de Farmacia Inteligente. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- ────────────────────────── SCRIPTS ────────────────────────── -->
+  <script>
+    // ─────────────────────────────────────
+    // SCROLL ANIMATIONS
+    // ─────────────────────────────────────
+
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.scroll-fade').forEach(el => {
+      observer.observe(el);
+    });
+
+    // ─────────────────────────────────────
+    // FAQ ACCORDION
+    // ─────────────────────────────────────
+
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      item.addEventListener('click', () => {
+        faqItems.forEach(other => {
+          if (other !== item) other.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+
+    // ─────────────────────────────────────
+    // CTA BUTTONS - REDIRECT TO LOGIN/SIGNUP
+    // ─────────────────────────────────────
+
+    document.querySelectorAll('.cta-start').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.location.href = './login.html';
+      });
+    });
+
+    document.querySelector('.cta-learn').addEventListener('click', () => {
+      document.querySelector('.benefits-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // ─────────────────────────────────────
+    // SMOOTH SCROLL FOR NAVIGATION
+    // ─────────────────────────────────────
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // ─────────────────────────────────────
+    // HEADER SCROLL EFFECT
+    // ─────────────────────────────────────
+
+    let lastScrollTop = 0;
+    const header = document.querySelector('header');
+
+    window.addEventListener('scroll', () => {
+      let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      
+      if (scrollTop > 50) {
+        header.style.borderBottomColor = 'rgba(51, 65, 85, 0.5)';
+      } else {
+        header.style.borderBottomColor = 'rgba(51, 65, 85, 1)';
+      }
+      
+      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    });
+
+    // ─────────────────────────────────────
+    // BUTTON HOVER RIPPLE EFFECT
+    // ─────────────────────────────────────
+
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+      });
+
+      btn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+      });
+    });
+
+    // ─────────────────────────────────────
+    // PAGE LOAD ANIMATION
+    // ─────────────────────────────────────
+
+    window.addEventListener('load', () => {
+      document.body.style.animation = 'fadeInUp 0.6s ease-out';
+    });
+
+    console.log('✨ FarmaStock Pricing Page Loaded');
+  </script>
+</body>
+</html>

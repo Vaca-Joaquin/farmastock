@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/styles.css" />
+  <!-- Supabase Library (UMD Build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">FarmaStock</span>
+      </div>
+      <div class="header-right">
+        <p class="header-sub">Inventario de Vencimiento de Medicamentos</p>
+        <div class="header-menu">
+          <button class="btn-settings" id="btn-movements" title="Movimientos" onclick="window.location.href='./pages/movements.html'">📋</button>
+          <button class="btn-settings" id="btn-admin-panel" title="Panel de Admin" onclick="window.location.href='./pages/admin-panel.html'" style="display: none;">👥</button>
+          <button class="btn-settings" id="btn-settings" title="Menú">⚙️</button>
+          <div class="settings-dropdown" id="settings-dropdown">
+            <div class="user-email-item" id="user-email"></div>
+            <button class="dropdown-item" id="btn-change-password">Cambiar contraseña</button>
+            <button class="dropdown-item logout-item" id="btn-logout">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Left Column: Add + Filter ── -->
+    <aside class="sidebar">
+
+      <!-- Add Medication Form -->
+      <section class="card" id="add-section">
+        <h2 class="card-title">Agregar Medicamento</h2>
+
+        <div class="field">
+          <label for="med-name">Nombre del Medicamento</label>
+          <input type="text" id="med-name" autocomplete="off" />
+          <div class="autocomplete-list" id="autocomplete-name"></div>
+        </div>
+
+        <div class="field">
+          <label for="med-drug">Droga <span class="optional">(opcional)</span></label>
+          <input type="text" id="med-drug" autocomplete="off" />
+          <div class="autocomplete-list" id="autocomplete-drug"></div>
+        </div>
+
+        <div class="field">
+          <label for="med-qty">Cantidad (unidades)</label>
+          <input type="number" id="med-qty" min="0" />
+        </div>
+
+        <div class="field">
+          <label for="med-date">Mes/Año de Vencimiento</label>
+          <input type="month" id="med-date" />
+        </div>
+
+        <div class="field">
+          <label for="med-provider">Proveedor <span class="optional">(opcional)</span></label>
+          <input type="text" id="med-provider" autocomplete="off" />
+          <div class="autocomplete-list" id="autocomplete-provider"></div>
+        </div>
+
+        <div class="field">
+          <label for="med-price-buy">Precio de Compra <span class="optional">(opcional)</span></label>
+          <input type="number" id="med-price-buy" placeholder="0.00" step="0.01" min="0" />
+        </div>
+
+        <div class="field">
+          <label for="med-price-sell">Precio de Venta <span class="optional">(opcional)</span></label>
+          <input type="number" id="med-price-sell" placeholder="0.00" step="0.01" min="0" />
+        </div>
+
+        <button id="btn-add" class="btn btn-primary">Agregar Medicamento</button>
+
+        <div id="form-message" class="form-message hidden"></div>
+      </section>
+
+      <!-- Filter Section -->
+      <section class="card" id="filter-section">
+        <h2 class="card-title">Filtrar</h2>
+
+        <div class="field">
+          <label for="filter-name">Buscar por Nombre</label>
+          <input type="text" id="filter-name" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="filter-drug">Filtrar por Droga</label>
+          <select id="filter-drug">
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-status">Estado</label>
+          <select id="filter-status">
+            <option value="">Todos</option>
+            <option value="vigente">Vigente</option>
+            <option value="vence-pronto">Vence Pronto</option>
+            <option value="venciendo">Venciendo</option>
+            <option value="vencido">Vencido</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-month">Mes/Año de Vencimiento</label>
+          <input type="month" id="filter-month" />
+        </div>
+
+        <div class="field">
+          <label for="filter-provider">Filtrar por Proveedor</label>
+          <select id="filter-provider">
+            <option value="">Todos</option>
+          </select>
+        </div>
+
+        <div class="filter-buttons">
+          <button id="btn-clear" class="btn btn-ghost">Limpiar Filtros</button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ── Right Column: Table ── -->
+    <section class="content">
+
+      <div class="table-header">
+        <h2 id="table-title">Todos los Medicamentos</h2>
+        <span id="med-count" class="badge">0 elementos</span>
+      </div>
+
+      <div id="status-bar" class="status-bar hidden"></div>
+
+      <div class="table-wrapper">
+        <table id="med-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>
+                <button class="sort-btn" id="sort-name" title="Ordenar por nombre">
+                  Nombre <span class="sort-arrow">↕</span>
+                </button>
+              </th>
+              <th>Droga</th>
+              <th>Proveedor</th>
+              <th>
+                <button class="sort-btn" id="sort-price" title="Ordenar por precio de compra">
+                  Precios <span class="sort-arrow">↕</span>
+                </button>
+              </th>
+              <th>
+                <button class="sort-btn" id="sort-qty" title="Ordenar por cantidad">
+                  Cant. <span class="sort-arrow">↕</span>
+                </button>
+              </th>
+              <th>
+                <button class="sort-btn" id="sort-date" title="Ordenar por fecha de vencimiento">
+                  Vence <span class="sort-arrow">↕</span>
+                </button>
+              </th>
+              <th>
+                <button class="sort-btn" id="sort-status" title="Ordenar por estado">
+                  Estado <span class="sort-arrow">↕</span>
+                </button>
+              </th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="med-tbody"></tbody>
+        </table>
+
+        <div id="empty-state" class="empty-state hidden">
+          <span class="empty-icon">⬡</span>
+          <p>No se encontraron medicamentos.</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ── Modals ── -->
+  <div id="modal-overlay" class="modal-overlay"></div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal delete-modal" role="dialog" aria-modal="true">
+    <div class="modal-header modal-header-danger">
+      <span class="delete-icon">⚠</span>
+      <h3 class="modal-title">Eliminar Medicamento</h3>
+    </div>
+
+    <div class="modal-body">
+      <p class="delete-message">¿Estás seguro de que deseas eliminar <strong id="delete-med-name">este medicamento</strong>?</p>
+      <p class="delete-warning">Esta acción no se puede deshacer.</p>
+    </div>
+
+    <div class="modal-footer modal-footer-delete">
+      <button id="btn-cancel-delete" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-confirm-delete" class="btn btn-danger">Eliminar</button>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h3 id="modal-title" class="modal-title">Editar Medicamento</h3>
+      <button class="modal-close" id="btn-cancel-edit" title="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="field">
+        <label for="edit-name">Nombre del Medicamento</label>
+        <input type="text" id="edit-name" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="edit-drug">Droga <span class="optional">(opcional)</span></label>
+        <input type="text" id="edit-drug" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="edit-qty">Cantidad (unidades)</label>
+        <div class="qty-field-wrapper">
+          <input type="range" id="edit-qty-slider" class="qty-slider" min="0" max="1000" value="0" />
+          <input type="number" id="edit-qty" min="0" class="qty-input" />
+        </div>
+        <div class="qty-display" id="edit-qty-display">0 unidades</div>
+      </div>
+
+      <div class="field">
+        <label for="edit-date">Mes/Año de Vencimiento</label>
+        <input type="month" id="edit-date" />
+      </div>
+
+      <div class="field">
+        <label for="edit-provider">Proveedor <span class="optional">(opcional)</span></label>
+        <input type="text" id="edit-provider" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="edit-price-buy">Precio de Compra <span class="optional">(opcional)</span></label>
+        <input type="number" id="edit-price-buy" step="0.01" min="0" />
+      </div>
+
+      <div class="field">
+        <label for="edit-price-sell">Precio de Venta <span class="optional">(opcional)</span></label>
+        <input type="number" id="edit-price-sell" step="0.01" min="0" />
+      </div>
+
+      <div id="edit-message" class="form-message hidden"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btn-cancel-edit-footer" class="btn btn-ghost" onclick="document.getElementById('btn-cancel-edit').click()">Cancelar</button>
+      <button id="btn-save-edit" class="btn btn-primary">Guardar cambios</button>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div id="logout-modal" class="modal logout-modal" role="dialog" aria-modal="true">
+    <div class="modal-header modal-header-logout">
+      <span class="logout-icon">⚠</span>
+      <h3 class="modal-title">Cerrar Sesión</h3>
+    </div>
+
+    <div class="modal-body">
+      <p class="logout-message">¿Estás seguro de que deseas cerrar sesión?</p>
+    </div>
+
+    <div class="modal-footer modal-footer-logout">
+      <button id="btn-cancel-logout" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-confirm-logout" class="btn btn-danger">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="change-password-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3 class="modal-title">Cambiar Contraseña</h3>
+      <button class="modal-close" id="btn-cancel-change-password" title="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="field">
+        <label for="current-password">Contraseña Actual</label>
+        <div class="password-input-wrapper">
+          <input type="password" id="current-password" placeholder="Ingresa tu contraseña actual" />
+          <button type="button" class="toggle-password" id="toggle-current-password" title="Mostrar/ocultar contraseña">👁</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="new-password">Nueva Contraseña</label>
+        <div class="password-input-wrapper">
+          <input type="password" id="new-password" placeholder="Ingresa tu nueva contraseña" />
+          <button type="button" class="toggle-password" id="toggle-new-password" title="Mostrar/ocultar contraseña">👁</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirm-password">Confirmar Contraseña</label>
+        <div class="password-input-wrapper">
+          <input type="password" id="confirm-password" placeholder="Confirma tu nueva contraseña" />
+          <button type="button" class="toggle-password" id="toggle-confirm-password" title="Mostrar/ocultar contraseña">👁</button>
+        </div>
+      </div>
+
+      <div id="change-password-message" class="form-message hidden"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btn-cancel-change-password-footer" class="btn btn-ghost" onclick="document.getElementById('btn-cancel-change-password').click()">Cancelar</button>
+      <button id="btn-save-password" class="btn btn-primary">Cambiar Contraseña</button>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div id="notification" class="notification"></div>
+
+  <script src="./js/supabaseClient.js"></script>
+  <script src="./js/permisos.js"></script>
+  <script src="./js/navigation.js"></script>
+  <script src="./js/header.js"></script>
+  <script src="./js/medicamentos.js"></script>
+  <script>
+async function checkAuth() {
+  if (!window.supabaseClient) {
+    console.error('Supabase no está disponible');
+    return;
+  }
+  
+  try {
+    const { data } = await window.supabaseClient.auth.getSession();
+    if (!data.session) {
+      window.location.href = "pages/login.html";
+      return;
+    }
+
+    // Cargar perfil del usuario
+    if (typeof sistemaPermisos !== 'undefined') {
+      await sistemaPermisos.cargarPerfilUsuario();
+      console.log('✓ Perfil de usuario cargado');
+      
+      // Mostrar botón de admin si el usuario es admin
+      if (sistemaPermisos.esAdmin()) {
+        const btnAdminPanel = document.getElementById('btn-admin-panel');
+        if (btnAdminPanel) {
+          btnAdminPanel.style.display = 'block';
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error verificando sesión:', error);
+  }
+}
+
+checkAuth();
+</script>
+</body>
+</html>

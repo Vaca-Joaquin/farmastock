@@ -191,17 +191,15 @@ async function obtenerAdminId() {
       return null;
     }
 
-    // If user is admin, admin_id is their own ID
     if (profile.rol === 'admin') {
-      return userId;
+      return profile.admin_id || userId;
     }
 
-    // If user is vendor, admin_id is the user who created them (created_by)
     if (profile.rol === 'vendedor') {
-      return profile.created_by;
+      return profile.admin_id || profile.created_by || null;
     }
 
-    return null;
+    return profile.admin_id || profile.created_by || null;
   } catch (error) {
     console.error('Error in obtenerAdminId:', error);
     return null;
@@ -245,22 +243,24 @@ async function cargarMedicamentos() {
   try {
     // Get current user's admin_id
     const adminId = await obtenerAdminId();
+    adminIdActual = adminId;
     if (!adminId) {
-      console.warn('No admin_id found for user, using shared inventory');
+      console.error('No admin_id found for user. Verifica el perfil o la asignación de admin_id.');
+      mostrarMensaje(formMessage, 'No se pudo determinar tu admin, contacta soporte', 'error', 0);
+      medicamentos = [];
+      filteredMedicamentos = [];
+      actualizarFiltros();
+      renderizarTabla();
+      return;
     }
 
     // Build query: load medicamentos for this user's admin
-    let query = supabaseClient
+    // Strict admin scoping: only load records that belong to this admin
+    const { data, error } = await supabaseClient
       .from('medicamentos')
       .select('*')
-      .is('eliminado', false);
-
-    // Filter by admin_id if we have one
-    if (adminId) {
-      query = query.or(`admin_id.eq.${adminId},admin_id.is.null`);
-    }
-
-    const { data, error } = await query;
+      .is('eliminado', false)
+      .eq('admin_id', adminId);
 
     if (error) throw error;
 
@@ -341,6 +341,13 @@ async function agregarMedicamento() {
         await registrarMovimiento(medicamentoId, cantidad, fecha, 'ingreso');
       }
     } else {
+      const userContext = await getAdminIdForUser();
+      if (!userContext) {
+        mostrarMensaje(formMessage, 'Error de seguridad: No se pudo verificar tu acceso', 'error');
+        btnAdd.disabled = false;
+        return;
+      }
+
       const { data, error } = await supabaseClient
         .from('medicamentos')
         .insert({
@@ -351,7 +358,7 @@ async function agregarMedicamento() {
           proveedor: proveedor || null,
           precio_compra: precioCom,
           precio_venta: precioVta,
-          admin_id: adminId  // SET ADMIN_ID
+          admin_id: userContext.adminId
         })
         .select();
 
@@ -416,6 +423,13 @@ async function guardarEdicion() {
     // Convertir YYYY-MM a YYYY-MM-01 para tipo date
     const fecha = fechaInput + '-01';
 
+    const userContext = await getAdminIdForUser();
+    if (!userContext) {
+      mostrarMensaje(editMessage, 'Error de seguridad', 'error');
+      btnSaveEdit.disabled = false;
+      return;
+    }
+
     const { error } = await supabaseClient
       .from('medicamentos')
       .update({
@@ -427,7 +441,8 @@ async function guardarEdicion() {
         precio_compra: precioCom,
         precio_venta: precioVta
       })
-      .eq('id', editingId);
+      .eq('id', editingId)
+      .eq('admin_id', userContext.adminId);
 
     if (error) throw error;
 
@@ -469,10 +484,16 @@ async function eliminarMedicamento(id) {
 
     // Soft delete: marcar como eliminado en lugar de borrar
     // Esto preserva todos los movimientos históricos del medicamento
+    const userContext = await getAdminIdForUser();
+    if (!userContext) {
+      throw new Error('Error de seguridad');
+    }
+
     const { error } = await supabaseClient
       .from('medicamentos')
       .update({ eliminado: true, fecha_eliminacion: new Date().toISOString() })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('admin_id', userContext.adminId);
 
     if (error) throw error;
 
